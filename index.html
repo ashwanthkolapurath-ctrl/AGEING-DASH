@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ageing Sellout Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Ageing model sellout</h1>
+  <p>Load the Ageing and Sales Excel files. Serial numbers are matched after removing the "SR :" prefix.</p>
+</header>
+<main>
+<section class="panel" id="load">
+  <div class="files">
+    <div><label for="fa">Ageing file (.xlsx / .csv)</label><input type="file" id="fa" accept=".xlsx,.xls,.csv"></div>
+    <div><label for="fs">Sales file (.xlsx / .csv, all sheets are read)</label><input type="file" id="fs" accept=".xlsx,.xls,.csv"></div>
+  </div>
+  <div class="map hide" id="map"></div>
+  <div style="margin-top:14px"><button id="go" class="hide">Build dashboard</button></div>
+  <div class="msg" id="msg"></div>
+</section>
+
+<div id="dash" class="hide">
+  <section class="panel">
+    <div class="filters">
+      <div><label for="fBranch">Branch</label><select id="fBranch"></select></div>
+      <div><label for="fModel">Model</label><select id="fModel"></select></div>
+      <div><label for="fDesc">Product description</label><select id="fDesc"></select></div>
+      <div><label for="fGroup">Group name</label><select id="fGroup"></select></div>
+      <div><label for="fBucket">Ageing bucket</label><select id="fBucket"></select></div>
+      <div><label for="fStatus">Status</label><select id="fStatus"><option value="">All</option><option value="1">Sold</option><option value="0">Not sold</option></select></div>
+      <div><button class="ghost" id="reset">Reset filters</button></div>
+    </div>
+  </section>
+
+  <div class="kpis">
+    <div class="kpi"><b id="kA">0</b><span>Ageing units</span></div>
+    <div class="kpi"><b id="kS">0</b><span>Sold</span></div>
+    <div class="kpi"><b id="kU">0</b><span>Not sold</span></div>
+    <div class="kpi"><b id="kP">0%</b><span>Sellout rate (qty)</span></div>
+    <div class="kpi"><b id="kV">0</b><span>Ageing value</span></div>
+    <div class="kpi"><b id="kSV">0</b><span>Sellout value (basic)</span></div>
+    <div class="kpi"><b id="kG">0%</b><span>GP% on sold items</span></div>
+  </div>
+  <div class="bar" id="bar"><i id="barFill" style="width:0"></i></div>
+
+  <div class="tabs">
+    <button class="on" data-t="t1">Ageing data with sellout</button>
+    <button data-t="t2">Charts and pivot</button>
+    <button data-t="t3">Store-wise</button>
+    <button data-t="t4">Branch share</button>
+    <button data-t="t5">GP% by category</button>
+  </div>
+
+  <section class="panel" id="t1">
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search serial, model, SLP..." aria-label="Search table">
+      <button class="ghost" id="dl">Download filtered Excel</button>
+      <span id="cnt" style="color:var(--mute)"></span>
+    </div>
+    <div class="tw"><table id="tbl"></table></div>
+    <div class="pg"><button class="ghost" id="pv">Previous</button><button class="ghost" id="nx">Next</button><span id="pn"></span></div>
+  </section>
+
+  <div id="t2" class="hide">
+    <section class="panel">
+      <div class="tools"><label for="dim"><b>Group by</b></label>
+        <select id="dim" style="max-width:200px"><option value="_model">Model</option><option value="_branch">Branch</option><option value="_bucket">Ageing bucket</option><option value="_group">Group name</option><option value="_desc">Product description</option></select>
+      </div>
+      <div class="grid2">
+        <div><h2>Sold vs not sold (top 15)</h2><div class="cv"><canvas id="c1"></canvas></div></div>
+        <div><h2>Sellout by date</h2><div class="cv"><canvas id="c2"></canvas></div></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Pivot</h2>
+      <div class="tw"><table id="pvt"></table></div>
+    </section>
+  </div>
+
+  <section class="panel hide" id="t3">
+    <h2>Store-wise ageing and sellout</h2>
+    <p class="note">Ageing value is the value column from the Ageing file. Sellout value is basic value from the Sales file, net of returns.</p>
+    <div class="tw"><table id="stt"></table></div>
+  </section>
+
+  <section class="panel hide" id="t4">
+    <h2>Ageing stock held by each branch</h2>
+    <div class="grid2">
+      <div><div class="cv"><canvas id="c3"></canvas></div><p class="note">Share of ageing qty</p></div>
+      <div><div class="cv"><canvas id="c4"></canvas></div><p class="note">Share of ageing value</p></div>
+    </div>
+    <div class="tw" style="margin-top:12px"><table id="sht"></table></div>
+  </section>
+
+  <section class="panel hide" id="t5">
+    <h2>GP% by category (sold items)</h2>
+    <p class="note">GP = basic value - item cost. GP% = GP / item cost.</p>
+    <div class="cv" style="height:320px"><canvas id="c5"></canvas></div>
+    <div class="tw" style="margin-top:12px"><table id="gpt"></table></div>
+  </section>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
